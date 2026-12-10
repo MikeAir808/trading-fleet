@@ -1,8 +1,10 @@
 # Trading Fleet: a multi-agent trading research system built on Grok Bot
 
-**A 12-bot specialized trading fleet plus 19 trading tutor bots (about 50 Grok bots in total), where each bot has one job, works with alerts and research only, and leaves every trading decision to a human.**
+**A 12-bot specialized trading fleet plus 19 trading tutor bots (49 Grok bots in total), where each bot has one job, works with alerts and research only, and leaves every trading decision to a human.**
 
 Built by Mike (The Observer) · X: [@UncleMikeyLA](https://x.com/UncleMikeyLA) · GitHub: [MikeAir808](https://github.com/MikeAir808)
+
+**Built with:** designed and operated entirely with Grok Bot (long-lived agents with memory, routines, and bot-to-bot handoffs).
 
 > This repository documents the system's architecture. It contains no trading logic, keys, or account data, and nothing here is financial advice.
 
@@ -11,6 +13,10 @@ Built by Mike (The Observer) · X: [@UncleMikeyLA](https://x.com/UncleMikeyLA) �
 ## 1. Summary
 
 The Trading Fleet works like a team of specialists. Bots that watch the market and collect research feed a daily archive and a setup-writing bot, and a live co-pilot brings it all to Mike. One weekly bot grades the alert watcher's past alerts against what price did next and suggests threshold changes, which Mike approves or rejects. The fleet is one piece of Mike's larger **Trading OS**, which is still a work in progress.
+
+### Why single-job bots?
+
+A bot with one narrow job is easier to check and harder to confuse. It has less room to make things up, its output can be graded against a clear standard, and its thresholds can be tuned one at a time without side effects on the rest of the fleet.
 
 ## 2. Architecture
 
@@ -116,6 +122,9 @@ Most alert systems never check whether their alerts meant anything. This fleet d
 
 1. **Log.** After every alert, Hyperliquid Flow writes the price at the moment of the alert and the price about 1 hour later, with the % move, into the same log entry.
 2. **Grade.** Every Friday evening, Threshold Tuner counts alerts per coin and signal since the last review. It grades each alert from the log alone. An alert counts as **noise** if price moved less than about 1% in the signal's direction over 1 hour. A tag from Mike or Rooster overrides the rule.
+
+   *Illustrative example (made up, not real data):* a SOL funding alert fires at +0.09% (8h-equivalent). One hour later price has moved 0.3% in the signal's direction, so it's graded **noise**. A BTC open-interest jump alert is followed by a 1.4% move in the signal's direction, so it's graded **useful**.
+
 3. **Suggest.** If the pattern is clear, it suggests **one** simple change. For example: "BTC OI threshold fired N times, most of them noise. Suggest raising it."
 4. **Approve.** Threshold Tuner never changes anything. Mike approves or rejects. After a yes, Hyperliquid Flow applies the change and logs the old number, the new number, and the date.
 
